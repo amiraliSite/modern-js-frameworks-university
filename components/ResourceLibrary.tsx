@@ -48,9 +48,9 @@ export default function ResourceLibrary() {
   return (
     <section
       id="resources"
-      className="py-14 sm:py-20 border-t border-slate-200 bg-slate-50"
+      className="scroll-mt-16 py-12 sm:py-20 border-t border-slate-200 bg-slate-50"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 min-w-0">
         {/* Full Presentation Package Banner */}
         <div className="bg-[#0B1222] text-white border border-slate-800 rounded-2xl p-6 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6 sm:gap-8">
           <div className="space-y-2.5 max-w-2xl">
@@ -153,16 +153,16 @@ export default function ResourceLibrary() {
             </button>
           </div>
         ) : (
-          <div className="grid md:grid-cols-2 gap-5 sm:gap-6">
+          <div className="grid md:grid-cols-2 gap-5 sm:gap-6 min-w-0">
             {filteredResources.map((res) => {
               const isExpanded = expandedId === res.id;
 
               return (
                 <article
                   key={res.id}
-                  className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 flex flex-col justify-between gap-5"
+                  className="min-w-0 w-full bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 flex flex-col justify-between gap-5"
                 >
-                  <div className="space-y-3.5">
+                  <div className="space-y-3.5 min-w-0">
                     {/* Zero-Pill Metadata Line */}
                     <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 tabular-nums">
                       <span className="font-semibold text-sky-700">
@@ -176,7 +176,7 @@ export default function ResourceLibrary() {
                       <span>{res.slideCount} اسلاید</span>
                     </div>
 
-                    <h4 className="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">
+                    <h4 className="text-base sm:text-xl font-extrabold text-slate-900 leading-snug">
                       {res.title}
                     </h4>
 
@@ -184,22 +184,22 @@ export default function ResourceLibrary() {
                       {res.summary}
                     </p>
 
-                    <div className="text-xs text-slate-500 leading-relaxed">
+                    <div className="text-xs text-slate-500 leading-relaxed min-w-0">
                       <span className="font-semibold text-slate-700">
                         سرفصل‌ها:{' '}
                       </span>
-                      <span dir="ltr" className="inline-block font-mono text-[11px] text-slate-600">
+                      <span dir="ltr" className="block font-mono text-[11px] text-slate-600 break-words mt-1 text-left">
                         {res.topics.join(' · ')}
                       </span>
                     </div>
 
                     {/* Expandable Lesson Reader */}
                     {isExpanded && (
-                      <div className="pt-4 border-t border-slate-200 space-y-4">
+                      <div className="pt-4 border-t border-slate-200 space-y-4 min-w-0">
                         {res.sections.map((sec, sIdx) => {
                           const codeKey = `${res.id}-${sIdx}`;
                           return (
-                            <div key={sIdx} className="space-y-2">
+                            <div key={sIdx} className="space-y-2 min-w-0">
                               <h5 className="text-sm font-bold text-slate-900">
                                 {sec.heading}
                               </h5>
@@ -212,7 +212,7 @@ export default function ResourceLibrary() {
                                 ))}
                               </ul>
                               {sec.code && (
-                                <div className="mt-2 rounded-xl overflow-hidden bg-slate-950 border border-slate-800">
+                                <div className="mt-2 rounded-xl overflow-hidden bg-slate-950 border border-slate-800 min-w-0 max-w-full">
                                   <div className="flex items-center justify-between px-3 py-1.5 border-b border-slate-800 text-[11px] text-slate-400">
                                     <span dir="ltr" className="font-mono">
                                       Snippet
@@ -237,7 +237,7 @@ export default function ResourceLibrary() {
                                   </div>
                                   <pre
                                     dir="ltr"
-                                    className="p-3.5 text-slate-100 font-mono text-xs overflow-x-auto leading-relaxed"
+                                    className="p-3.5 text-slate-100 font-mono text-xs overflow-x-auto max-w-full leading-relaxed"
                                   >
                                     <code>{sec.code}</code>
                                   </pre>

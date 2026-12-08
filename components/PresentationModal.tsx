@@ -57,7 +57,7 @@ export default function PresentationModal({
       role="dialog"
       aria-modal="true"
       aria-label="حالت ارائه کلاسی"
-      className="fixed inset-0 z-50 bg-slate-950 text-slate-100 flex flex-col"
+      className="fixed inset-0 z-[60] bg-slate-950 text-slate-100 flex flex-col"
     >
       {/* Top Toolbar */}
       <div className="border-b border-slate-800 px-4 sm:px-8 h-14 sm:h-16 flex items-center justify-between gap-3 shrink-0">
@@ -135,11 +135,11 @@ export default function PresentationModal({
               </div>
 
               <div
-                className={`grid gap-6 sm:gap-8 ${
+                className={`grid gap-6 sm:gap-8 min-w-0 ${
                   slide.codeSample ? 'lg:grid-cols-12' : 'grid-cols-1'
                 }`}
               >
-                <div className={slide.codeSample ? 'lg:col-span-7 space-y-3.5' : 'space-y-3.5'}>
+                <div className={slide.codeSample ? 'lg:col-span-7 min-w-0 space-y-3.5' : 'min-w-0 space-y-3.5'}>
                   {slide.keyPoints.map((point, idx) => (
                     <div
                       key={idx}
@@ -154,14 +154,14 @@ export default function PresentationModal({
                 </div>
 
                 {slide.codeSample && (
-                  <div className="lg:col-span-5 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
+                  <div className="lg:col-span-5 min-w-0 bg-slate-950 border border-slate-800 rounded-xl overflow-hidden flex flex-col">
                     <div className="px-4 py-2.5 border-b border-slate-800 text-xs font-medium text-sky-300 flex items-center justify-between">
                       <span>{slide.codeSample.label}</span>
                       <span className="font-mono text-slate-400">Code</span>
                     </div>
                     <pre
                       dir="ltr"
-                      className="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto leading-relaxed flex-1"
+                      className="p-4 text-xs sm:text-sm font-mono text-slate-200 overflow-x-auto max-w-full leading-relaxed flex-1"
                     >
                       <code>{slide.codeSample.code}</code>
                     </pre>
@@ -204,6 +204,10 @@ export default function PresentationModal({
               <ChevronRight className="w-4 h-4" />
               <span>اسلاید قبلی</span>
             </button>
+
+            <div className="sm:hidden text-xs font-semibold text-slate-300 tabular-nums">
+              {currentIdx + 1} / {PRESENTATION_SLIDES.length}
+            </div>
 
             <div className="hidden sm:flex items-center gap-1.5 overflow-x-auto max-w-md py-1">
               {PRESENTATION_SLIDES.map((s, idx) => (

@@ -54,8 +54,8 @@ export default function FrameworkExplorer() {
   }
 
   return (
-    <section id="frameworks" className="py-14 sm:py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+    <section id="frameworks" className="scroll-mt-16 py-12 sm:py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 min-w-0">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
@@ -75,7 +75,7 @@ export default function FrameworkExplorer() {
           <div
             role="tablist"
             aria-label="فیلتر حوزه فریم‌ورک"
-            className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 self-start lg:self-auto"
+            className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 rounded-xl border border-slate-200 self-start lg:self-auto max-w-full"
           >
             {(Object.keys(CATEGORY_LABELS) as Array<ResourceCategory | 'all'>).map(
               (cat) => (
@@ -85,7 +85,7 @@ export default function FrameworkExplorer() {
                   role="tab"
                   aria-selected={selectedCategory === cat}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`px-3 min-h-[38px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-2.5 sm:px-3 min-h-[38px] text-[11px] sm:text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategory === cat
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -99,7 +99,7 @@ export default function FrameworkExplorer() {
         </div>
 
         {/* Mobile Quick Horizontal Selector */}
-        <div className="lg:hidden -mx-4 px-4">
+        <div className="lg:hidden w-full min-w-0">
           <div
             role="listbox"
             aria-label="انتخاب فریم‌ورک در موبایل"
@@ -112,7 +112,7 @@ export default function FrameworkExplorer() {
                   key={fw.id}
                   type="button"
                   onClick={() => setActiveId(fw.id)}
-                  className={`px-4 min-h-[44px] rounded-xl border text-right transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
+                  className={`px-3.5 min-h-[44px] rounded-xl border text-right transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
                     isSelected
                       ? 'bg-slate-900 text-white border-slate-900'
                       : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
@@ -135,9 +135,9 @@ export default function FrameworkExplorer() {
         </div>
 
         {/* Master-Detail Grid */}
-        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start min-w-0">
           {/* Desktop Sidebar List */}
-          <div className="hidden lg:flex lg:col-span-4 flex-col gap-2">
+          <div className="hidden lg:flex lg:col-span-4 min-w-0 flex-col gap-2">
             {filteredFrameworks.map((fw) => {
               const isSelected = fw.id === activeFramework.id;
               return (
@@ -204,7 +204,7 @@ export default function FrameworkExplorer() {
           </div>
 
           {/* Detail Stage */}
-          <div className="lg:col-span-8">
+          <div className="lg:col-span-8 min-w-0">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeFramework.id}
@@ -212,10 +212,10 @@ export default function FrameworkExplorer() {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-                className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6"
+                className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-8 space-y-6 min-w-0 overflow-hidden"
               >
                 {/* Header & Unboxed Metadata */}
-                <div className="space-y-3 border-b border-slate-200 pb-6">
+                <div className="space-y-3 border-b border-slate-200 pb-6 min-w-0">
                   <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 tabular-nums">
                     <span className="font-semibold text-sky-700">
                       {activeFramework.categoryLabel}
@@ -225,13 +225,13 @@ export default function FrameworkExplorer() {
                     <span aria-hidden="true">·</span>
                     <span>توسعه‌دهنده: {activeFramework.maintainer}</span>
                     <span aria-hidden="true">·</span>
-                    <span dir="ltr" className="font-mono">
+                    <span dir="ltr" className="font-mono break-words">
                       {activeFramework.bundleSize}
                     </span>
                   </div>
 
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                    <h3 className="text-lg sm:text-2xl font-extrabold text-slate-900 break-words">
                       <span dir="ltr" className="font-mono ml-2 text-sky-700">
                         {activeFramework.name}
                       </span>
@@ -247,7 +247,7 @@ export default function FrameworkExplorer() {
                     <span className="font-semibold text-slate-900">
                       مدل رندر و اجرا:{' '}
                     </span>
-                    <span dir="ltr" className="font-mono text-sky-800">
+                    <span dir="ltr" className="font-mono text-sky-800 break-words">
                       {activeFramework.renderingModel}
                     </span>
                   </div>
@@ -352,7 +352,7 @@ export default function FrameworkExplorer() {
                 )}
 
                 {activeTab === 'code' && (
-                  <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden min-w-0 max-w-full">
                     <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
                       <span className="text-xs sm:text-sm font-semibold text-sky-300 truncate">
                         {activeFramework.codeTitle}
@@ -379,7 +379,7 @@ export default function FrameworkExplorer() {
                     </div>
                     <pre
                       dir="ltr"
-                      className="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed"
+                      className="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto max-w-full leading-relaxed"
                     >
                       <code>{activeFramework.codeSnippet}</code>
                     </pre>

@@ -51,7 +51,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="ناوبری پایین موبایل"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] no-print"
+      className="md:hidden fixed bottom-0 inset-x-0 z-50 h-14 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] no-print"
     >
       <div className="grid grid-cols-5 h-full max-w-md mx-auto">
         {MOBILE_NAV_ITEMS.map((item) => {

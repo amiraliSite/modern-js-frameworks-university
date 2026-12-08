@@ -58,9 +58,9 @@ export default function ComparisonMatrix() {
   return (
     <section
       id="comparison"
-      className="py-14 sm:py-20 border-t border-slate-200 bg-white"
+      className="scroll-mt-16 py-12 sm:py-20 border-t border-slate-200 bg-white"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 min-w-0">
         <div className="space-y-2.5 max-w-3xl">
           <p className="text-xs sm:text-sm font-semibold text-sky-700">
             ۰۳. ماتریس مقایسه مهندسی و انتخاب فناوری
@@ -75,14 +75,14 @@ export default function ComparisonMatrix() {
         </div>
 
         {/* Scenario Recommender Bar */}
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4">
+        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {SCENARIOS.map((sc) => (
               <button
                 key={sc.id}
                 type="button"
                 onClick={() => setScenarioId(sc.id)}
-                className={`px-3.5 min-h-[40px] text-xs sm:text-sm font-semibold rounded-xl border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`px-3 sm:px-3.5 py-2 min-h-[40px] text-xs sm:text-sm font-semibold rounded-xl border transition-colors text-right max-w-full cursor-pointer ${
                   scenarioId === sc.id
                     ? 'bg-slate-900 text-white border-slate-900'
                     : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'

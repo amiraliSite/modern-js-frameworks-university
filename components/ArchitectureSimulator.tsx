@@ -113,9 +113,9 @@ export default function ArchitectureSimulator() {
   return (
     <section
       id="simulator"
-      className="py-14 sm:py-20 border-t border-slate-200 bg-slate-50"
+      className="scroll-mt-16 py-12 sm:py-20 border-t border-slate-200 bg-slate-50"
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10 min-w-0">
         {/* Header & Strategy Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
@@ -158,9 +158,9 @@ export default function ArchitectureSimulator() {
         </div>
 
         {/* Two-Zone Educational Sandbox */}
-        <div className="grid lg:grid-cols-12 gap-6 items-stretch">
+        <div className="grid lg:grid-cols-12 gap-6 items-stretch min-w-0">
           {/* Left / Top Stage: Interactive Pipeline Canvas */}
-          <div className="lg:col-span-7 bg-[#0B1222] text-white border border-slate-800 rounded-2xl p-5 sm:p-7 flex flex-col justify-between gap-6">
+          <div className="lg:col-span-7 min-w-0 bg-[#0B1222] text-white border border-slate-800 rounded-2xl p-4 sm:p-7 flex flex-col justify-between gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-800 pb-4">
               <div>
                 <h3 className="text-base sm:text-lg font-bold text-white">
@@ -300,14 +300,14 @@ export default function ArchitectureSimulator() {
           </div>
 
           {/* Right / Bottom Control & Telemetry Concept Deck */}
-          <div className="lg:col-span-5 flex flex-col gap-5">
+          <div className="lg:col-span-5 min-w-0 flex flex-col gap-5">
             {/* Active Stage Spotlight */}
             <motion.div
               key={`${strategy.id}-${activeStep}`}
               initial={{ opacity: 0.6 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.16 }}
-              className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 space-y-4"
+              className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 space-y-4 min-w-0"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="text-xs font-semibold text-sky-700 tabular-nums">
@@ -322,7 +322,7 @@ export default function ArchitectureSimulator() {
               </p>
 
               {/* Quantitative Metrics Grid with Dual-Coded Labels */}
-              <div className="grid grid-cols-3 gap-2.5 pt-2">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-3 gap-2 pt-2">
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                   <span className="text-[11px] text-slate-500 block">
                     پاسخ اولیه TTFB

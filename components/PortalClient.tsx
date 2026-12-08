@@ -58,17 +58,17 @@ export default function PortalClient() {
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-40 right-0 w-[520px] h-[520px] rounded-full bg-sky-500/15 blur-3xl"
+            className="pointer-events-none absolute -top-28 right-0 w-72 h-72 sm:w-[480px] sm:h-[480px] rounded-full bg-sky-500/15 blur-3xl"
           />
 
-          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20 space-y-10">
-            <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pt-14 sm:pb-16 lg:pt-16 lg:pb-20 space-y-8 sm:space-y-10">
+            <div className="grid lg:grid-cols-12 gap-8 lg:gap-10 items-stretch min-w-0">
               {/* Narrative & Primary Actions */}
               <motion.div
                 initial={{ opacity: 0, y: 14 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-7 flex flex-col justify-between gap-7"
+                className="lg:col-span-7 min-w-0 flex flex-col justify-between gap-7"
               >
                 <div className="space-y-4">
                   <p className="text-xs sm:text-sm font-semibold text-sky-400">
@@ -122,9 +122,9 @@ export default function PortalClient() {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.4, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="lg:col-span-5 flex"
+                className="lg:col-span-5 min-w-0 flex"
               >
-                <div className="relative w-full min-h-[260px] sm:min-h-[320px] lg:min-h-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-900">
+                <div className="relative w-full min-h-[220px] sm:min-h-[320px] lg:min-h-full rounded-2xl overflow-hidden border border-slate-800 bg-slate-900">
                   <div
                     aria-hidden="true"
                     className="absolute inset-0 bg-gradient-to-br from-slate-900 via-slate-900 to-sky-950 flex flex-col items-center justify-center gap-3 text-slate-500 p-6 text-center"
