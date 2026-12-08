@@ -1,8 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import { Check, Download, FileSpreadsheet, FileText, Loader2, Presentation } from 'lucide-react';
+import {
+  AlertCircle,
+  Check,
+  Download,
+  FileText,
+  Loader2,
+  Presentation,
+} from 'lucide-react';
 import { downloadPdfGuide } from '@/lib/pdf-exporter';
+import { downloadPptxPresentation } from '@/lib/pptx-exporter';
+import { downloadDocxGuide } from '@/lib/docx-exporter';
 
 interface ExportButtonGroupProps {
   scope: 'full' | 'resource';
@@ -30,29 +39,12 @@ export default function ExportButtonGroup({
     setDoneFormat(null);
 
     try {
-      if (format === 'pdf') {
+      if (format === 'pptx') {
+        await downloadPptxPresentation(scope, resourceId);
+      } else if (format === 'pdf') {
         await downloadPdfGuide(scope, resourceId);
       } else {
-        const query = new URLSearchParams({ scope });
-        if (resourceId) query.set('id', resourceId);
-
-        const res = await fetch(`/api/export/${format}?${query.toString()}`);
-        if (!res.ok) {
-          throw new Error('خطا در دریافت فایل از سرور');
-        }
-        const blob = await res.blob();
-        const url = URL.createObjectURL(blob);
-        const anchor = document.createElement('a');
-        anchor.href = url;
-        const baseName =
-          scope === 'resource' && resourceId
-            ? resourceId
-            : 'javascript-frameworks-university';
-        anchor.download = `${baseName}.${format}`;
-        document.body.appendChild(anchor);
-        anchor.click();
-        anchor.remove();
-        URL.revokeObjectURL(url);
+        await downloadDocxGuide(scope, resourceId);
       }
 
       setDoneFormat(format);
@@ -68,15 +60,15 @@ export default function ExportButtonGroup({
   }
 
   const baseBtn = compact
-    ? 'inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500'
-    : 'inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500';
+    ? 'inline-flex items-center justify-center gap-1.5 px-3.5 min-h-[40px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500'
+    : 'inline-flex items-center justify-center gap-2 px-4 min-h-[44px] text-xs sm:text-sm font-semibold rounded-xl transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500';
 
   const primaryClass = darkSurface
-    ? 'bg-sky-500 text-white hover:bg-sky-400'
+    ? 'bg-sky-500 text-slate-950 hover:bg-sky-400'
     : 'bg-sky-600 text-white hover:bg-sky-700';
 
   const secondaryClass = darkSurface
-    ? 'bg-slate-800 text-slate-100 border border-slate-700 hover:bg-slate-700'
+    ? 'bg-slate-800/90 text-slate-100 border border-slate-700 hover:bg-slate-700'
     : 'bg-white text-slate-800 border border-slate-200 hover:bg-slate-100';
 
   return (
@@ -89,11 +81,11 @@ export default function ExportButtonGroup({
           className={`${baseBtn} ${primaryClass} disabled:opacity-60`}
         >
           {busyFormat === 'pptx' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           ) : doneFormat === 'pptx' ? (
-            <Check className="w-4 h-4" />
+            <Check className="w-4 h-4 shrink-0" />
           ) : (
-            <Presentation className="w-4 h-4" />
+            <Presentation className="w-4 h-4 shrink-0" />
           )}
           <span>{compact ? 'پاورپوینت' : 'دانلود پاورپوینت (PPTX)'}</span>
         </button>
@@ -105,11 +97,11 @@ export default function ExportButtonGroup({
           className={`${baseBtn} ${secondaryClass} disabled:opacity-60`}
         >
           {busyFormat === 'pdf' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           ) : doneFormat === 'pdf' ? (
-            <Check className="w-4 h-4 text-emerald-600" />
+            <Check className="w-4 h-4 text-emerald-500 shrink-0" />
           ) : (
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
           )}
           <span>{compact ? 'پی‌دی‌اف' : 'دانلود پی‌دی‌اف (PDF)'}</span>
         </button>
@@ -121,19 +113,19 @@ export default function ExportButtonGroup({
           className={`${baseBtn} ${secondaryClass} disabled:opacity-60`}
         >
           {busyFormat === 'docx' ? (
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Loader2 className="w-4 h-4 animate-spin shrink-0" />
           ) : doneFormat === 'docx' ? (
-            <Check className="w-4 h-4 text-emerald-600" />
+            <Check className="w-4 h-4 text-emerald-500 shrink-0" />
           ) : (
-            <FileText className="w-4 h-4" />
+            <FileText className="w-4 h-4 shrink-0" />
           )}
           <span>{compact ? 'ورد' : 'دانلود ورد (DOCX)'}</span>
         </button>
       </div>
 
       {errorMsg && (
-        <p className="text-xs text-red-600 flex items-center gap-1">
-          <FileSpreadsheet className="w-3.5 h-3.5 shrink-0" />
+        <p className="text-xs text-red-500 flex items-center gap-1.5">
+          <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{errorMsg}</span>
         </p>
       )}

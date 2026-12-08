@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from 'react';
 import Image from 'next/image';
-import { Check, Copy, Layers } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, CheckCircle2, Copy, GraduationCap, Layers } from 'lucide-react';
 import {
   CATEGORY_LABELS,
   FRAMEWORKS_DATA,
@@ -53,24 +54,24 @@ export default function FrameworkExplorer() {
   }
 
   return (
-    <section id="frameworks" className="py-16 sm:py-20 border-t border-slate-200 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+    <section id="frameworks" className="py-14 sm:py-20 bg-white">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
         {/* Section Header */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-          <div className="space-y-3 max-w-2xl">
-            <p className="text-sm font-semibold text-sky-700">
+          <div className="space-y-2.5 max-w-2xl">
+            <p className="text-xs sm:text-sm font-semibold text-sky-700">
               ۰۱. کالبدشکافی فنی فریم‌ورک‌ها و تایپ‌اسکریپت
             </p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
               بررسی تخصصی اکوسیستم جاوااسکریپت از هسته تا فول‌استک
             </h2>
-            <p className="text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               فریم‌ورک مورد نظر را انتخاب کنید تا معماری رندرینگ، مفاهیم کلیدی، نمونه کد
               استاندارد و نکات طلایی دفاع پروژه دانشگاهی آن را مشاهده کنید.
             </p>
           </div>
 
-          {/* Segmented Filter Tabs */}
+          {/* Domain Filter Tabs */}
           <div
             role="tablist"
             aria-label="فیلتر حوزه فریم‌ورک"
@@ -84,7 +85,7 @@ export default function FrameworkExplorer() {
                   role="tab"
                   aria-selected={selectedCategory === cat}
                   onClick={() => handleCategoryChange(cat)}
-                  className={`px-3 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`px-3 min-h-[38px] text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     selectedCategory === cat
                       ? 'bg-white text-slate-900 shadow-xs'
                       : 'text-slate-600 hover:text-slate-900'
@@ -97,10 +98,46 @@ export default function FrameworkExplorer() {
           </div>
         </div>
 
-        {/* Master-Detail Two Column Layout */}
-        <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* Selector Sidebar */}
-          <div className="lg:col-span-4 space-y-2">
+        {/* Mobile Quick Horizontal Selector */}
+        <div className="lg:hidden -mx-4 px-4">
+          <div
+            role="listbox"
+            aria-label="انتخاب فریم‌ورک در موبایل"
+            className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2"
+          >
+            {filteredFrameworks.map((fw) => {
+              const isSelected = fw.id === activeFramework.id;
+              return (
+                <button
+                  key={fw.id}
+                  type="button"
+                  onClick={() => setActiveId(fw.id)}
+                  className={`px-4 min-h-[44px] rounded-xl border text-right transition-colors whitespace-nowrap shrink-0 cursor-pointer flex items-center gap-2 ${
+                    isSelected
+                      ? 'bg-slate-900 text-white border-slate-900'
+                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <span dir="ltr" className="font-mono text-xs font-bold">
+                    {fw.name}
+                  </span>
+                  <span
+                    className={`text-[11px] ${
+                      isSelected ? 'text-sky-300' : 'text-slate-500'
+                    }`}
+                  >
+                    · {fw.learningCurve}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Master-Detail Grid */}
+        <div className="grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+          {/* Desktop Sidebar List */}
+          <div className="hidden lg:flex lg:col-span-4 flex-col gap-2">
             {filteredFrameworks.map((fw) => {
               const isSelected = fw.id === activeFramework.id;
               return (
@@ -110,12 +147,12 @@ export default function FrameworkExplorer() {
                   onClick={() => setActiveId(fw.id)}
                   className={`w-full text-right p-4 rounded-xl border transition-colors cursor-pointer ${
                     isSelected
-                      ? 'bg-slate-900 text-white border-slate-900'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                       : 'bg-slate-50 text-slate-900 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3">
-                    <span dir="ltr" className="font-mono text-sm font-semibold">
+                    <span dir="ltr" className="font-mono text-sm font-bold">
                       {fw.name}
                     </span>
                     <span
@@ -127,216 +164,253 @@ export default function FrameworkExplorer() {
                     </span>
                   </div>
                   <p
-                    className={`mt-1 text-sm font-medium ${
-                      isSelected ? 'text-slate-100' : 'text-slate-700'
+                    className={`text-xs mt-1.5 leading-relaxed ${
+                      isSelected ? 'text-slate-300' : 'text-slate-600'
                     }`}
                   >
                     {fw.persianTitle}
                   </p>
-                  <p
-                    className={`mt-1.5 text-xs line-clamp-1 ${
-                      isSelected ? 'text-slate-300' : 'text-slate-500'
-                    }`}
-                  >
-                    {fw.renderingModel}
-                  </p>
                 </button>
               );
             })}
-          </div>
 
-          {/* Detail Stage */}
-          <div className="lg:col-span-8 bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 space-y-8">
-            {/* Title + Unboxed Zero-Pill Metadata */}
-            <div className="space-y-4 border-b border-slate-200 pb-6">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                <span className="font-semibold text-sky-700">
-                  {activeFramework.categoryLabel}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span>معرفی: {activeFramework.releaseYear}</span>
-                <span aria-hidden="true">·</span>
-                <span>توسعه‌دهنده: {activeFramework.maintainer}</span>
-                <span aria-hidden="true">·</span>
-                <span>اندازه باندل: {activeFramework.bundleSize}</span>
-              </div>
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <h3 className="text-2xl font-bold text-slate-900">
-                    {activeFramework.persianTitle}
-                  </h3>
-                  <p className="mt-2 text-base text-slate-700 leading-relaxed">
-                    {activeFramework.tagline}
-                  </p>
+            {/* Architectural Concept Reference Card */}
+            <div className="mt-2 rounded-2xl overflow-hidden border border-slate-200 bg-slate-950">
+              <div className="relative h-40 w-full bg-slate-900">
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 flex items-center justify-center text-slate-600"
+                >
+                  <Layers className="w-8 h-8" />
                 </div>
-              </div>
-            </div>
-
-            {/* Architecture Explanation + Visual Context */}
-            <div className="grid md:grid-cols-12 gap-6 items-center">
-              <div className="md:col-span-8 space-y-3">
-                <h4 className="text-base font-bold text-slate-900 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-sky-600" />
-                  <span>معماری داخلی و مکانیزم اجرا</span>
-                </h4>
-                <p className="text-sm sm:text-base text-slate-700 leading-7">
-                  {activeFramework.architectureSummary}
-                </p>
-              </div>
-              <div className="md:col-span-4 rounded-xl overflow-hidden border border-slate-200 bg-white">
                 <Image
                   src={typescriptBlocksImg}
-                  alt="ساختار ماژولار و امنیت نوع در فریم‌ورک‌های مدرن"
-                  className="w-full h-36 object-cover"
+                  alt="نمودار کامپایلر تایپ‌اسکریپت و بلوک‌های نوع‌دهی ایستا"
+                  fill
+                  sizes="360px"
+                  className="object-cover"
                   referrerPolicy="no-referrer"
                 />
               </div>
-            </div>
-
-            {/* Strengths & Academic Use Cases */}
-            <div className="grid sm:grid-cols-2 gap-6 pt-2">
-              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                <h4 className="text-sm font-bold text-slate-900">
-                  مزایای مهندسی کلیدی
-                </h4>
-                <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
-                  {activeFramework.coreStrengths.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-sky-600 font-bold mt-0.5">—</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                <h4 className="text-sm font-bold text-slate-900">
-                  کاربرد در پروژه‌های دانشگاهی و صنعتی
-                </h4>
-                <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
-                  {activeFramework.academicUseCases.map((item, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="text-sky-600 font-bold mt-0.5">—</span>
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="p-4 space-y-1">
+                <p className="text-xs font-semibold text-sky-400">
+                  زیرساخت تایپ ایستا در اکوسیستم
+                </p>
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  حذف کامل حاشیه‌نویسی‌های نوع هنگام بیلد و افزایش اطمینان تیم‌های مهندسی
+                </p>
               </div>
             </div>
+          </div>
 
-            {/* Interactive Detail Sub-Tabs */}
-            <div className="space-y-4 pt-2">
-              <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-xl w-fit">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('concepts')}
-                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    activeTab === 'concepts'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  مفاهیم کلیدی معماری
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('code')}
-                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    activeTab === 'code'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  نمونه کد استاندارد
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('exam')}
-                  className={`px-3.5 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
-                    activeTab === 'exam'
-                      ? 'bg-white text-slate-900 shadow-xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  نکات امتحان و دفاع پروژه
-                </button>
-              </div>
-
-              {activeTab === 'concepts' && (
-                <div className="grid sm:grid-cols-2 gap-4">
-                  {activeFramework.keyConcepts.map((kc) => (
-                    <div
-                      key={kc.term}
-                      className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5"
-                    >
-                      <h5
-                        dir="ltr"
-                        className="font-mono text-sm font-semibold text-sky-700 text-left"
-                      >
-                        {kc.term}
-                      </h5>
-                      <p className="text-sm text-slate-700 leading-relaxed">
-                        {kc.explanation}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {activeTab === 'code' && (
-                <div className="bg-slate-900 rounded-xl border border-slate-800 overflow-hidden">
-                  <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-4">
-                    <span className="text-xs sm:text-sm font-medium text-slate-200">
-                      {activeFramework.codeTitle}
+          {/* Detail Stage */}
+          <div className="lg:col-span-8">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeFramework.id}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                className="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-8 space-y-6"
+              >
+                {/* Header & Unboxed Metadata */}
+                <div className="space-y-3 border-b border-slate-200 pb-6">
+                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500 tabular-nums">
+                    <span className="font-semibold text-sky-700">
+                      {activeFramework.categoryLabel}
                     </span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        copyCode(activeFramework.id, activeFramework.codeSnippet)
-                      }
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-slate-800 text-slate-200 hover:bg-slate-700 transition-colors cursor-pointer"
-                    >
-                      {copiedId === activeFramework.id ? (
-                        <>
-                          <Check className="w-3.5 h-3.5 text-emerald-400" />
-                          <span>کپی شد</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3.5 h-3.5" />
-                          <span>کپی کد</span>
-                        </>
-                      )}
-                    </button>
+                    <span aria-hidden="true">·</span>
+                    <span>معرفی: {activeFramework.releaseYear}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>توسعه‌دهنده: {activeFramework.maintainer}</span>
+                    <span aria-hidden="true">·</span>
+                    <span dir="ltr" className="font-mono">
+                      {activeFramework.bundleSize}
+                    </span>
                   </div>
-                  <pre
-                    dir="ltr"
-                    className="p-5 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed"
-                  >
-                    <code>{activeFramework.codeSnippet}</code>
-                  </pre>
-                </div>
-              )}
 
-              {activeTab === 'exam' && (
-                <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-                  <h5 className="text-sm font-bold text-slate-900">
-                    سوالات و نکات کلیدی هنگام ارائه در کلاس و دفاع پروژه
-                  </h5>
-                  <ul className="space-y-3 text-sm text-slate-700 leading-relaxed">
-                    {activeFramework.examTips.map((tip, idx) => (
-                      <li key={idx} className="flex items-start gap-2.5">
-                        <span className="w-5 h-5 rounded bg-sky-100 text-sky-800 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
-                          {idx + 1}
-                        </span>
-                        <span>{tip}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                      <span dir="ltr" className="font-mono ml-2 text-sky-700">
+                        {activeFramework.name}
+                      </span>
+                      — {activeFramework.persianTitle.split('—')[1] ?? activeFramework.persianTitle}
+                    </h3>
+                  </div>
+
+                  <p className="text-sm sm:text-base text-slate-700 leading-relaxed">
+                    {activeFramework.architectureSummary}
+                  </p>
+
+                  <div className="text-xs sm:text-sm text-slate-600 pt-1">
+                    <span className="font-semibold text-slate-900">
+                      مدل رندر و اجرا:{' '}
+                    </span>
+                    <span dir="ltr" className="font-mono text-sky-800">
+                      {activeFramework.renderingModel}
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
+
+                {/* Inner Sub-Tabs */}
+                <div className="flex flex-wrap items-center gap-1.5 bg-slate-200/70 p-1 rounded-xl w-full sm:w-fit">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('concepts')}
+                    className={`flex-1 sm:flex-initial px-4 min-h-[40px] text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      activeTab === 'concepts'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    معماری و مفاهیم
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('code')}
+                    className={`flex-1 sm:flex-initial px-4 min-h-[40px] text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      activeTab === 'code'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    نمونه کد عملی
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('exam')}
+                    className={`flex-1 sm:flex-initial px-4 min-h-[40px] text-xs font-semibold rounded-lg transition-colors cursor-pointer whitespace-nowrap ${
+                      activeTab === 'exam'
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    نکات دفاع و امتحان
+                  </button>
+                </div>
+
+                {/* Tab Body */}
+                {activeTab === 'concepts' && (
+                  <div className="space-y-6">
+                    <div className="grid sm:grid-cols-2 gap-4">
+                      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+                        <h4 className="text-sm font-bold text-slate-900">
+                          نقاط قوت مهندسی
+                        </h4>
+                        <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                          {activeFramework.coreStrengths.map((strength, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-1" />
+                              <span>{strength}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+                        <h4 className="text-sm font-bold text-slate-900">
+                          کاربردهای پیشنهادی پروژه دانشگاهی
+                        </h4>
+                        <ul className="space-y-2.5 text-sm text-slate-700 leading-relaxed">
+                          {activeFramework.academicUseCases.map((useCase, idx) => (
+                            <li key={idx} className="flex items-start gap-2">
+                              <span className="text-sky-700 font-bold shrink-0">
+                                —
+                              </span>
+                              <span>{useCase}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-bold text-slate-900">
+                        واژگان و مکانیسم‌های کلیدی
+                      </h4>
+                      <div className="grid sm:grid-cols-2 gap-3">
+                        {activeFramework.keyConcepts.map((kc) => (
+                          <div
+                            key={kc.term}
+                            className="bg-white border border-slate-200 rounded-xl p-4 space-y-1.5"
+                          >
+                            <p
+                              dir="ltr"
+                              className="font-mono text-xs font-bold text-sky-700 text-left"
+                            >
+                              {kc.term}
+                            </p>
+                            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                              {kc.explanation}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === 'code' && (
+                  <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden">
+                    <div className="px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-3">
+                      <span className="text-xs sm:text-sm font-semibold text-sky-300 truncate">
+                        {activeFramework.codeTitle}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          copyCode(activeFramework.id, activeFramework.codeSnippet)
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 min-h-[34px] text-xs font-medium text-slate-200 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors cursor-pointer shrink-0"
+                      >
+                        {copiedId === activeFramework.id ? (
+                          <>
+                            <Check className="w-3.5 h-3.5 text-emerald-400" />
+                            <span>کپی شد</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3.5 h-3.5" />
+                            <span>کپی کد</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                    <pre
+                      dir="ltr"
+                      className="p-4 sm:p-5 text-xs sm:text-sm font-mono text-slate-100 overflow-x-auto leading-relaxed"
+                    >
+                      <code>{activeFramework.codeSnippet}</code>
+                    </pre>
+                  </div>
+                )}
+
+                {activeTab === 'exam' && (
+                  <div className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-4">
+                    <div className="flex items-center gap-2 text-sky-800">
+                      <GraduationCap className="w-5 h-5 shrink-0" />
+                      <h4 className="text-sm sm:text-base font-bold">
+                        پرسش‌های متداول استاد داور و نکات کلیدی امتحان
+                      </h4>
+                    </div>
+                    <ul className="space-y-3 text-sm text-slate-700 leading-relaxed">
+                      {activeFramework.examTips.map((tip, idx) => (
+                        <li
+                          key={idx}
+                          className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3"
+                        >
+                          <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-800 text-xs font-bold flex items-center justify-center shrink-0 tabular-nums">
+                            {idx + 1}
+                          </span>
+                          <span>{tip}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </motion.div>
+            </AnimatePresence>
           </div>
         </div>
       </div>

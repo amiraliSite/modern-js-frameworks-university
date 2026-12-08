@@ -1,5 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
-import PptxGenJS from 'pptxgenjs';
+import type PptxGenJS from 'pptxgenjs';
 import {
   FRAMEWORKS_DATA,
   PRESENTATION_SLIDES,
@@ -7,7 +6,16 @@ import {
   RESOURCES_DATA,
 } from '@/lib/curriculum-data';
 
-export const runtime = 'nodejs';
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 function addSlideChrome(
   slide: PptxGenJS.Slide,
@@ -17,7 +25,6 @@ function addSlideChrome(
 ) {
   slide.background = { color: 'F8FAFC' };
 
-  // Top thin accent rule
   slide.addShape('rect', {
     x: 0,
     y: 0,
@@ -27,7 +34,6 @@ function addSlideChrome(
     line: { color: '0284C7', width: 0 },
   });
 
-  // Header bar text
   slide.addText(chapterLabel, {
     x: 7.2,
     y: 0.28,
@@ -53,7 +59,6 @@ function addSlideChrome(
     rtlMode: true,
   });
 
-  // Bottom hairline & page number
   slide.addShape('line', {
     x: 0.6,
     y: 6.95,
@@ -89,7 +94,6 @@ function addSlideChrome(
 function buildFullPresentation(pptx: PptxGenJS) {
   const totalPages = PRESENTATION_SLIDES.length + 2;
 
-  // Cover slide
   const cover = pptx.addSlide();
   cover.background = { color: '0F172A' };
   cover.addShape('rect', {
@@ -165,16 +169,14 @@ function buildFullPresentation(pptx: PptxGenJS) {
       rtlMode: true,
     }
   );
-  cover.addNotes('اسلاید آغازین ارائه دانشگاهی — خوش‌آمدگویی و معرفی سرفصل‌های کلیدی.');
 
-  // Content slides from curriculum
   PRESENTATION_SLIDES.forEach((s, idx) => {
     const slide = pptx.addSlide();
     addSlideChrome(slide, s.chapter, idx + 2, totalPages);
 
     slide.addText(s.title, {
       x: 0.7,
-      y: 0.78,
+      y: 0.8,
       w: 11.93,
       h: 0.7,
       fontFace: 'Tahoma',
@@ -189,56 +191,56 @@ function buildFullPresentation(pptx: PptxGenJS) {
       x: 0.7,
       y: 1.48,
       w: 11.93,
-      h: 0.48,
+      h: 0.45,
       fontFace: 'Tahoma',
-      fontSize: 13,
+      fontSize: 13.5,
       color: '475569',
       align: 'right',
       rtlMode: true,
     });
 
     const hasCode = Boolean(s.codeSample);
-    const pointsWidth = hasCode ? 6.6 : 11.93;
-    const pointsX = hasCode ? 6.03 : 0.7;
+    const pointsWidth = hasCode ? 6.5 : 11.93;
+    const pointsX = hasCode ? 6.13 : 0.7;
 
-    // Key points container
     slide.addShape('rect', {
       x: pointsX,
       y: 2.15,
       w: pointsWidth,
-      h: 3.45,
+      h: 3.4,
       fill: { color: 'FFFFFF' },
       line: { color: 'E2E8F0', width: 1 },
     });
 
-    const bulletLines = s.keyPoints.map((pt) => ({
-      text: `• ${pt}`,
-      options: {
-        fontFace: 'Tahoma',
-        fontSize: hasCode ? 12.5 : 14,
-        color: '1E293B',
-        align: 'right' as const,
+    slide.addText(
+      s.keyPoints.map((pt) => ({
+        text: `• ${pt}`,
+        options: {
+          fontFace: 'Tahoma',
+          fontSize: 13.5,
+          color: '1E293B',
+          align: 'right' as const,
+          rtlMode: true,
+          breakLine: true,
+          paraSpaceAfter: 12,
+        },
+      })),
+      {
+        x: pointsX + 0.25,
+        y: 2.35,
+        w: pointsWidth - 0.5,
+        h: 3.0,
+        valign: 'top',
         rtlMode: true,
-        breakLine: true,
-        paraSpaceAfter: 10,
-      },
-    }));
-
-    slide.addText(bulletLines, {
-      x: pointsX + 0.25,
-      y: 2.35,
-      w: pointsWidth - 0.5,
-      h: 3.1,
-      valign: 'top',
-      rtlMode: true,
-    });
+      }
+    );
 
     if (s.codeSample) {
       slide.addShape('rect', {
         x: 0.7,
         y: 2.15,
-        w: 5.05,
-        h: 3.45,
+        w: 5.15,
+        h: 3.4,
         fill: { color: '0F172A' },
         line: { color: '1E293B', width: 1 },
       });
@@ -246,8 +248,8 @@ function buildFullPresentation(pptx: PptxGenJS) {
       slide.addText(s.codeSample.label, {
         x: 0.9,
         y: 2.28,
-        w: 4.65,
-        h: 0.35,
+        w: 4.75,
+        h: 0.32,
         fontFace: 'Tahoma',
         fontSize: 11,
         bold: true,
@@ -269,7 +271,6 @@ function buildFullPresentation(pptx: PptxGenJS) {
       });
     }
 
-    // Highlight callout at bottom
     slide.addShape('rect', {
       x: 0.7,
       y: 5.78,
@@ -296,7 +297,6 @@ function buildFullPresentation(pptx: PptxGenJS) {
     slide.addNotes(s.speakerNotes);
   });
 
-  // Final comparative matrix slide
   const matrixSlide = pptx.addSlide();
   addSlideChrome(matrixSlide, 'جدول جمع‌بندی و مقایسه فنی', totalPages, totalPages);
 
@@ -386,17 +386,20 @@ function buildResourceDeck(pptx: PptxGenJS, resourceId: string) {
     align: 'right',
     rtlMode: true,
   });
-  titleSlide.addText(`سطح: ${resource.level} · ${resource.studyDuration} · سرفصل‌ها: ${resource.topics.join(' / ')}`, {
-    x: 1.0,
-    y: 5.2,
-    w: 11.33,
-    h: 0.5,
-    fontFace: 'Tahoma',
-    fontSize: 12,
-    color: '94A3B8',
-    align: 'right',
-    rtlMode: true,
-  });
+  titleSlide.addText(
+    `سطح: ${resource.level} · ${resource.studyDuration} · سرفصل‌ها: ${resource.topics.join(' / ')}`,
+    {
+      x: 1.0,
+      y: 5.2,
+      w: 11.33,
+      h: 0.5,
+      fontFace: 'Tahoma',
+      fontSize: 12,
+      color: '94A3B8',
+      align: 'right',
+      rtlMode: true,
+    }
+  );
 
   resource.sections.forEach((sec, idx) => {
     const slide = pptx.addSlide();
@@ -475,50 +478,38 @@ function buildResourceDeck(pptx: PptxGenJS, resourceId: string) {
   });
 }
 
-export async function GET(req: NextRequest) {
-  try {
-    const scope = req.nextUrl.searchParams.get('scope') ?? 'full';
-    const resourceId = req.nextUrl.searchParams.get('id') ?? '';
+export async function downloadPptxPresentation(
+  scope: 'full' | 'resource',
+  resourceId?: string
+): Promise<void> {
+  const { default: PptxGenJSModule } = await import('pptxgenjs');
+  const pptx = new PptxGenJSModule();
+  pptx.layout = 'LAYOUT_16x9';
+  pptx.rtlMode = true;
+  pptx.author = 'Modern Web Architecture Hub';
+  pptx.title =
+    scope === 'resource' && resourceId
+      ? `درسنامه ${resourceId}`
+      : 'ارائه دانشگاهی فریم‌ورک‌های جاوااسکریپت و تایپ‌اسکریپت';
 
-    const pptx = new PptxGenJS();
-    pptx.layout = 'LAYOUT_16x9';
-    pptx.rtlMode = true;
-    pptx.author = 'Modern Web Architecture Hub';
-    pptx.title =
-      scope === 'resource' && resourceId
-        ? `درسنامه ${resourceId}`
-        : 'ارائه دانشگاهی فریم‌ورک‌های جاوااسکریپت و تایپ‌اسکریپت';
-
-    if (scope === 'resource' && resourceId) {
-      buildResourceDeck(pptx, resourceId);
-    } else {
-      buildFullPresentation(pptx);
-    }
-
-    const output = await pptx.write({ outputType: 'nodebuffer' });
-    const buffer = Buffer.isBuffer(output)
-      ? output
-      : Buffer.from(output as ArrayBuffer);
-
-    const filename =
-      scope === 'resource' && resourceId
-        ? `presentation-${resourceId}.pptx`
-        : 'javascript-frameworks-university-presentation.pptx';
-
-    return new NextResponse(new Uint8Array(buffer), {
-      status: 200,
-      headers: {
-        'Content-Type':
-          'application/vnd.openxmlformats-officedocument.presentationml.presentation',
-        'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'no-store',
-      },
-    });
-  } catch (err) {
-    console.error('PPTX export error:', err);
-    return NextResponse.json(
-      { error: 'خطا در تولید فایل پاورپوینت' },
-      { status: 500 }
-    );
+  if (scope === 'resource' && resourceId) {
+    buildResourceDeck(pptx, resourceId);
+  } else {
+    buildFullPresentation(pptx);
   }
+
+  const output = await pptx.write({ outputType: 'blob' });
+  const blob =
+    output instanceof Blob
+      ? output
+      : new Blob([output as ArrayBuffer], {
+          type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+        });
+
+  const filename =
+    scope === 'resource' && resourceId
+      ? `presentation-${resourceId}.pptx`
+      : 'javascript-frameworks-university-presentation.pptx';
+
+  triggerBlobDownload(blob, filename);
 }

@@ -1,4 +1,3 @@
-import { NextRequest, NextResponse } from 'next/server';
 import {
   AlignmentType,
   BorderStyle,
@@ -19,7 +18,16 @@ import {
   RESOURCES_DATA,
 } from '@/lib/curriculum-data';
 
-export const runtime = 'nodejs';
+function triggerBlobDownload(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
 
 function rtlParagraph(
   text: string,
@@ -45,7 +53,7 @@ function rtlParagraph(
         text,
         rightToLeft: true,
         bold: options?.bold ?? false,
-        size: options?.size ?? 24, // half-points (24 = 12pt)
+        size: options?.size ?? 24,
         color: options?.color ?? '1E293B',
         font: 'Tahoma',
       }),
@@ -111,9 +119,11 @@ function buildFullDocument(): Document {
       }),
       rtlParagraph(slide.subtitle, { size: 22, color: '475569' })
     );
+
     slide.keyPoints.forEach((pt) => {
       children.push(rtlParagraph(`• ${pt}`, { size: 22, spacingAfter: 80 }));
     });
+
     if (slide.codeSample) {
       children.push(
         rtlParagraph(`نمونه کد: ${slide.codeSample.label}`, {
@@ -125,6 +135,7 @@ function buildFullDocument(): Document {
         codeParagraph(slide.codeSample.code)
       );
     }
+
     children.push(
       rtlParagraph(`${slide.highlightTerm}: ${slide.highlightNote}`, {
         bold: true,
@@ -161,9 +172,11 @@ function buildFullDocument(): Document {
       rtlParagraph(fw.architectureSummary, { size: 22 }),
       rtlParagraph('نقاط قوت مهندسی:', { bold: true, size: 22, color: '0F172A', spacingAfter: 60 })
     );
+
     fw.coreStrengths.forEach((s) =>
       children.push(rtlParagraph(`• ${s}`, { size: 21, spacingAfter: 60 }))
     );
+
     children.push(
       rtlParagraph(`نمونه کد (${fw.codeTitle}):`, {
         bold: true,
@@ -179,6 +192,7 @@ function buildFullDocument(): Document {
         spacingAfter: 60,
       })
     );
+
     fw.examTips.forEach((tip) =>
       children.push(rtlParagraph(`• ${tip}`, { size: 21, color: '334155', spacingAfter: 60 }))
     );
@@ -245,17 +259,13 @@ function buildFullDocument(): Document {
   children.push(strategyTable);
 
   return new Document({
-    sections: [
-      {
-        properties: {},
-        children,
-      },
-    ],
+    sections: [{ properties: {}, children }],
   });
 }
 
 function buildResourceDocument(resourceId: string): Document {
   const resource = RESOURCES_DATA.find((r) => r.id === resourceId) ?? RESOURCES_DATA[0];
+
   const children: Array<Paragraph | Table> = [
     rtlParagraph(resource.title, {
       bold: true,
@@ -300,36 +310,20 @@ function buildResourceDocument(resourceId: string): Document {
   });
 }
 
-export async function GET(req: NextRequest) {
-  try {
-    const scope = req.nextUrl.searchParams.get('scope') ?? 'full';
-    const resourceId = req.nextUrl.searchParams.get('id') ?? '';
+export async function downloadDocxGuide(
+  scope: 'full' | 'resource',
+  resourceId?: string
+): Promise<void> {
+  const doc =
+    scope === 'resource' && resourceId
+      ? buildResourceDocument(resourceId)
+      : buildFullDocument();
 
-    const doc =
-      scope === 'resource' && resourceId
-        ? buildResourceDocument(resourceId)
-        : buildFullDocument();
+  const blob = await Packer.toBlob(doc);
+  const filename =
+    scope === 'resource' && resourceId
+      ? `handout-${resourceId}.docx`
+      : 'javascript-frameworks-university-guide.docx';
 
-    const buffer = await Packer.toBuffer(doc);
-    const filename =
-      scope === 'resource' && resourceId
-        ? `handout-${resourceId}.docx`
-        : 'javascript-frameworks-university-guide.docx';
-
-    return new NextResponse(new Uint8Array(buffer), {
-      status: 200,
-      headers: {
-        'Content-Type':
-          'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'Content-Disposition': `attachment; filename="${filename}"`,
-        'Cache-Control': 'no-store',
-      },
-    });
-  } catch (err) {
-    console.error('DOCX export error:', err);
-    return NextResponse.json(
-      { error: 'خطا در تولید فایل ورد' },
-      { status: 500 }
-    );
-  }
+  triggerBlobDownload(blob, filename);
 }
